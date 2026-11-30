@@ -78,12 +78,15 @@ jobs:
         run: |
           mkdir -p ./nupkgs/${{ matrix.project }}
           dotnet pack ./source/${{ matrix.project }}.csproj --configuration Release --no-build --output ./nupkgs/${{ matrix.project }}
-
+      - name: NuGet Login
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: NomSol
+          
       - name: Publish to NuGet
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
         run: |
           dotnet nuget push ./nupkgs/${{ matrix.project }}/*.nupkg \
-            --api-key $NUGET_API_KEY \
+            --api-key ${{steps.login.outputs.NUGET_API_KEY}} \
             --source https://api.nuget.org/v3/index.json \
             --skip-duplicate
